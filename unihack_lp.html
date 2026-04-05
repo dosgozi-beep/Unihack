@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高経ハック！☆unihack！ | 大学生活の歩き方</title>
+
+  <!-- ===== Google Fonts ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+JP:wght@400;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       CSS変数 / デザイントークン
+    ============================================= */
+    :root {
+      --navy:    #0d0d2b;
+      --deep:    #13133a;
+      --card:    #1a1a4a;
+      --border:  #2a2a6a;
+      --gold:    #ffd700;
+      --yellow:  #ffe566;
+      --coral:   #ff6b9d;
+      --mint:    #4ecca3;
+      --sky:     #7eb8ff;
+      --white:   #f0f0ff;
+      --muted:   #8888bb;
+      --pixel:   'Press Start 2P', monospace;
+      --body:    'Noto Sans JP', sans-serif;
+      --round:   'Nunito', sans-serif;
+    }
+
+    /* =============================================
+       リセット & ベース
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--body);
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    /* =============================================
+       ★ 星空パーティクル背景
+    ============================================= */
+    #stars {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d, 3s) var(--delay, 0s) infinite alternate;
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      from { opacity: 0; transform: scale(0.8); }
+      to   { opacity: var(--o, 0.8); transform: scale(1.2); }
+    }
+
+    /* =============================================
+       ピクセルグリッド装飾
+    ============================================= */
+    .pixel-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(126,184,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126,184,255,.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* =============================================
+       セクション共通
+    ============================================= */
+    section { position: relative; z-index: 1; }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =============================================
+       ① HERO セクション
+    ============================================= */
+    #hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 20px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 背景グラデーションオーロラ */
+    #hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(78,204,163,.15) 0%, transparent 70%);
+      top: -100px; left: -200px;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    #hero::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,107,157,.12) 0%, transparent 70%);
+      bottom: -80px; right: -150px;
+      animation: drift 10s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.1); }
+    }
+
+    /* ゲームウィンドウ風タイトル枠 */
+    .game-window {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: rgba(26,26,74,.7);
+      backdrop-filter: blur(12px);
+      padding: 8px 20px;
+      margin-bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown .8s ease both;
+    }
+    .game-window .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+
+    .game-label {
+      font-family: var(--pixel);
+      font-size: clamp(6px, 1.8vw, 9px);
+      color: var(--mint);
+      letter-spacing: .1em;
+    }
+
+    /* メインコピー */
+    .hero-catch {
+      font-family: var(--round);
+      font-size: clamp(22px, 6vw, 40px);
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      animation: slideDown .9s .1s ease both;
+    }
+    .hero-catch .hl-gold  { color: var(--gold);  }
+    .hero-catch .hl-coral { color: var(--coral); }
+    .hero-catch .hl-mint  { color: var(--mint);  }
+
+    /* イベント名 */
+    .event-name {
+      font-family: var(--pixel);
+      font-size: clamp(9px, 3vw, 15px);
+      color: var(--yellow);
+      margin-bottom: 8px;
+      animation: slideDown 1s .2s ease both;
+      text-shadow: 0 0 20px rgba(255,213,0,.5);
+    }
+
+    .event-sub {
+      font-size: clamp(13px, 3.5vw, 17px);
+      color: var(--sky);
+      font-weight: 700;
+      margin-bottom: 28px;
+      animation: slideDown 1s .25s ease both;
+    }
+
+    /* メタ情報バッジ */
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 32px;
+      animation: slideDown 1s .35s ease both;
+    }
+    .meta-badge {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-badge .icon { font-size: 15px; }
+
+    /* CTAボタン */
+    .btn-cta {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold), var(--coral));
+      color: var(--navy);
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: clamp(16px, 4vw, 20px);
+      padding: 16px 44px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 0 30px rgba(255,213,0,.35), 0 8px 24px rgba(0,0,0,.4);
+      animation: slideDown 1s .45s ease both, pulse 2.5s 1.5s ease-in-out infinite;
+      transition: transform .15s, box-shadow .15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.25), transparent);
+      border-radius: inherit;
+    }
+    .btn-cta:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 50px rgba(255,213,0,.5), 0 12px 30px rgba(0,0,0,.5);
+    }
+    .btn-cta:active { transform: scale(.97); }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(255,213,0,.35), 0 8px 24px rgba(0,0,0,.4); }
+      50%       { box-shadow: 0 0 55px rgba(255,213,0,.6), 0 8px 24px rgba(0,0,0,.4); }
+    }
+
+    .hero-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      animation: slideDown 1s .55s ease both;
+    }
+
+    /* スクロールインジケーター */
+    .scroll-hint {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--pixel);
+      animation: fadeIn 1s 1.2s both;
+    }
+    .scroll-arrow {
+      width: 20px; height: 20px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      animation: bounce 1.6s infinite;
+    }
+    @keyframes bounce {
+      0%,100% { transform: rotate(45deg) translateY(0); }
+      50%      { transform: rotate(45deg) translateY(6px); }
+    }
+
+    /* =============================================
+       共通：セクションヘッダー
+    ============================================= */
+    .section-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .section-label {
+      font-family: var(--pixel);
+      font-size: 9px;
+      color: var(--mint);
+      letter-spacing: .15em;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .section-title {
+      font-family: var(--round);
+      font-size: clamp(22px, 5.5vw, 32px);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    /* =============================================
+       セクション区切り
+    ============================================= */
+    .section-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 auto;
+      max-width: 300px;
+    }
+
+    /* =============================================
+       ② 魅力 3ポイント
+    ============================================= */
+    #features {
+      padding: 72px 0;
+    }
+
+    .features-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 32px rgba(255,213,0,.12);
+    }
+
+    /* カードの左アクセントライン */
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 16px; bottom: 16px;
+      width: 3px;
+      border-radius: 999px;
+    }
+    .feature-card.c1::before { background: var(--gold); }
+    .feature-card.c2::before { background: var(--coral); }
+    .feature-card.c3::before { background: var(--mint); }
+
+    .feature-icon {
+      font-size: 36px;
+      flex-shrink: 0;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+
+    .feature-num {
+      font-family: var(--pixel);
+      font-size: 8px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .feature-card.c1 .feature-num { color: var(--gold); }
+    .feature-card.c2 .feature-num { color: var(--coral); }
+    .feature-card.c3 .feature-num { color: var(--mint); }
+
+    .feature-title {
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: clamp(17px, 4.5vw, 20px);
+      margin-bottom: 8px;
+    }
+    .feature-desc {
+      font-size: 14px;
+      color: #b0b0dd;
+      line-height: 1.65;
+    }
+
+    /* =============================================
+       ③ イベント内容詳細
+    ============================================= */
+    #detail {
+      padding: 72px 0;
+      background: linear-gradient(180deg, transparent, rgba(19,19,58,.8), transparent);
+    }
+
+    /* テーマカード */
+    .theme-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .theme-item {
+      background: rgba(126,184,255,.06);
+      border: 1px solid rgba(126,184,255,.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .theme-item .t-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    /* 形式バナー */
+    .format-banner {
+      background: linear-gradient(135deg, rgba(78,204,163,.12), rgba(126,184,255,.12));
+      border: 1px solid rgba(78,204,163,.3);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .format-icon-wrap {
+      width: 60px; height: 60px;
+      background: rgba(78,204,163,.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+    }
+    .format-text-title {
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--mint);
+      margin-bottom: 4px;
+    }
+    .format-text-desc {
+      font-size: 13px;
+      color: #b0b0dd;
+      line-height: 1.6;
+    }
+
+    /* =============================================
+       ④ 開催概要
+    ============================================= */
+    #info {
+      padding: 72px 0;
+    }
+
+    /* RPGステータス画面風カード */
+    .info-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .info-card-header {
+      background: linear-gradient(135deg, var(--deep), #1e1e55);
+      padding: 16px 24px;
+      font-family: var(--pixel);
+      font-size: 9px;
+      color: var(--mint);
+      letter-spacing: .12em;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-card-header::before {
+      content: '';
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+      animation: blink 1.5s infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: .2; }
+    }
+
+    .info-rows {
+      padding: 8px 0;
+    }
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(42,42,106,.6);
+    }
+    .info-row:last-child { border-bottom: none; }
+
+    .info-key {
+      width: 88px;
+      flex-shrink: 0;
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--gold);
+      padding-top: 4px;
+      letter-spacing: .05em;
+    }
+    .info-val {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .info-val a {
+      color: var(--sky);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity .15s;
+    }
+    .info-val a:hover { opacity: .75; }
+    .info-val .cap-badge {
+      display: inline-block;
+      background: rgba(255,107,157,.15);
+      border: 1px solid rgba(255,107,157,.4);
+      color: var(--coral);
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-left: 8px;
+      font-weight: 900;
+    }
+
+    /* =============================================
+       ⑤ 参加方法
+    ============================================= */
+    #join {
+      padding: 72px 0;
+      text-align: center;
+    }
+
+    .join-box {
+      background: linear-gradient(135deg, rgba(255,213,0,.08), rgba(255,107,157,.08));
+      border: 2px dashed rgba(255,213,0,.35);
+      border-radius: 24px;
+      padding: 48px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .join-box::before {
+      content: '✦ ✦ ✦';
+      position: absolute;
+      top: 14px; left: 0; right: 0;
+      text-align: center;
+      color: rgba(255,213,0,.2);
+      font-size: 12px;
+      letter-spacing: 8px;
+    }
+    .join-box::after {
+      content: '✦ ✦ ✦';
+      position: absolute;
+      bottom: 14px; left: 0; right: 0;
+      text-align: center;
+      color: rgba(255,213,0,.2);
+      font-size: 12px;
+      letter-spacing: 8px;
+    }
+
+    .join-title {
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: clamp(20px, 5vw, 28px);
+      margin-bottom: 12px;
+    }
+    .join-desc {
+      color: #b0b0dd;
+      font-size: 14px;
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+
+    .btn-join {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--gold), #ffaa00);
+      color: #1a0a00;
+      font-family: var(--round);
+      font-weight: 900;
+      font-size: clamp(17px, 4.5vw, 22px);
+      padding: 18px 48px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 0 40px rgba(255,213,0,.4), 0 8px 24px rgba(0,0,0,.4);
+      transition: transform .15s, box-shadow .15s;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    .btn-join:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 60px rgba(255,213,0,.6), 0 12px 30px rgba(0,0,0,.5);
+    }
+    .btn-join .btn-icon { font-size: 22px; }
+
+    .join-sub {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* チラシリンク */
+    .flyer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      color: var(--sky);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: opacity .15s;
+    }
+    .flyer-link:hover { opacity: .75; }
+
+    /* =============================================
+       ⑥ フッター
+    ============================================= */
+    footer {
+      background: var(--deep);
+      border-top: 1px solid var(--border);
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: var(--pixel);
+      font-size: 10px;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(255,213,0,.5);
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.7;
+    }
+
+    .footer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .tag:hover { color: var(--mint); border-color: var(--mint); transition: .2s; }
+
+    .footer-cr {
+      margin-top: 24px;
+      font-size: 11px;
+      color: rgba(136,136,187,.4);
+    }
+
+    /* 主催情報 */
+    .footer-organizer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 20px 0 24px;
+      padding: 16px 28px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: inline-flex;
+    }
+    .organizer-label {
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--gold);
+      letter-spacing: .12em;
+    }
+    .organizer-names {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .organizer-x {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .organizer-name {
+      color: var(--white);
+    }
+
+    /* =============================================
+       スクロールアニメーション
+    ============================================= */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =============================================
+       アニメーション keyframes
+    ============================================= */
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* =============================================
+       モバイル微調整
+    ============================================= */
+    @media (max-width: 480px) {
+      .feature-card { padding: 22px 16px; gap: 14px; }
+      .info-key { width: 72px; font-size: 6px; }
+      .info-val { font-size: 14px; }
+      .btn-join { padding: 16px 32px; }
+      .format-banner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ★ 星空レイヤー -->
+  <div id="stars"></div>
+
+  <!-- =============================================
+       ① HERO
+  ============================================= -->
+  <section id="hero">
+    <div class="pixel-grid"></div>
+
+    <!-- ゲームウィンドウバー -->
+    <div class="game-window">
+      <span class="dot dot-r"></span>
+      <span class="dot dot-y"></span>
+      <span class="dot dot-g"></span>
+      <span class="game-label">NEW GAME STARTING...</span>
+    </div>
+
+    <!-- イベント名（ピクセルフォント） -->
+    <div class="event-name">☆ unihack! ☆ 高経ハック！</div>
+
+    <!-- メインキャッチコピー -->
+    <h1 class="hero-catch">
+      <span class="hl-gold">大学生活</span>、<br>
+      どう始める？<br>
+      <span class="hl-coral">最初の</span><span class="hl-mint">一手</span>を<br>
+      一緒に考えよう。
+    </h1>
+
+    <p class="event-sub">大学生活の歩き方 ～充実した学生生活をおくる極意～</p>
+
+    <!-- メタ情報 -->
+    <div class="hero-meta">
+      <span class="meta-badge"><span class="icon">📅</span>4月25日（土）15:00〜17:00</span>
+      <span class="meta-badge"><span class="icon">📍</span>エコラボカフェ</span>
+      <span class="meta-badge"><span class="icon">👥</span>定員 約50名</span>
+    </div>
+
+    <!-- CTA -->
+    <a href="https://forms.gle/V4cBus678YhATVKp6" target="_blank" class="btn-cta">
+      🎮 今すぐ参加登録する！
+    </a>
+    <p class="hero-note">参加無料・先着順・新入生歓迎</p>
+
+    <!-- スクロールヒント -->
+    <div class="scroll-hint">
+      <div class="scroll-arrow"></div>
+      <span>SCROLL</span>
+    </div>
+  </section>
+
+  <!-- =============================================
+       ② イベントの魅力 3ポイント
+  ============================================= -->
+  <section id="features">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">// WHY JOIN?</span>
+        <h2 class="section-title">参加する<span style="color:var(--gold)">3つの</span>理由</h2>
+      </div>
+
+      <div class="features-grid">
+
+        <div class="feature-card c1 fade-in">
+          <div class="feature-icon">📣</div>
+          <div>
+            <div class="feature-num">POINT 01</div>
+            <div class="feature-title">リアルな大学生活がわかる</div>
+            <p class="feature-desc">
+              新歓では聞けない本音トーク。<br>
+              「実際どうなの？」をここで解決。<br>
+              おすすめスーパー・バイト事情・休日の過ごし方まで、先輩がまるごと教えます。
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-card c2 fade-in">
+          <div class="feature-icon">💬</div>
+          <div>
+            <div class="feature-num">POINT 02</div>
+            <div class="feature-title">先輩・OBOGと気軽に話せる</div>
+            <p class="feature-desc">
+              少人数グループだから話しやすい。<br>
+              「聞きたいこと、全部聞いていいよ」な空気感。<br>
+              実際に経験した人の声は、どんな情報よりも参考になる。
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-card c3 fade-in">
+          <div class="feature-icon">🤝</div>
+          <div>
+            <div class="feature-num">POINT 03</div>
+            <div class="feature-title">同期とのつながりが生まれる</div>
+            <p class="feature-desc">
+              同じ「どう過ごせばいいの？」と思っている新入生が集まる場所。<br>
+              話しているうちに自然と友達の輪が広がります。
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =============================================
+       ③ イベント内容詳細
+  ============================================= -->
+  <section id="detail">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">// CONTENT</span>
+        <h2 class="section-title">当日の<span style="color:var(--coral)">内容</span></h2>
+      </div>
+
+      <!-- テーマ一覧 -->
+      <p class="fade-in" style="font-size:15px; color:var(--muted); margin-bottom:18px; text-align:center;">
+        こんなテーマで話します👇
+      </p>
+
+      <div class="theme-list fade-in">
+        <div class="theme-item">
+          <span class="t-icon">🎭</span>
+          <span>サークル・バイトの選び方 ― どれに入るべき？後悔しない選び方</span>
+        </div>
+        <div class="theme-item">
+          <span class="t-icon">🛒</span>
+          <span>生活情報 ― おすすめスーパー・食事・節約術</span>
+        </div>
+        <div class="theme-item">
+          <span class="t-icon">🚗</span>
+          <span>休日の過ごし方 ― 電車・車でどこへ行く？周辺スポット情報</span>
+        </div>
+      </div>
+
+      <!-- 形式バナー -->
+      <div class="format-banner fade-in">
+        <div class="format-icon-wrap">🎲</div>
+        <div>
+          <div class="format-text-title">グループディスカッション形式</div>
+          <div class="format-text-desc">
+            少人数で輪になって話すスタイル。<br>
+            「うまく話せるか不安…」な人でも大丈夫。<br>
+            聞くだけでも全然OK！気軽に来てね。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- =============================================
+       ④ 開催概要
+  ============================================= -->
+  <section id="info">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-label">// EVENT INFO</span>
+        <h2 class="section-title">開催<span style="color:var(--sky)">概要</span></h2>
+      </div>
+
+      <div class="info-card fade-in">
+        <div class="info-card-header">STATUS: OPEN FOR ENTRY</div>
+        <div class="info-rows">
+
+          <div class="info-row">
+            <div class="info-key">DATE</div>
+            <div class="info-val">
+              4月25日（土）<br>
+              <span style="color:var(--gold); font-size:17px;">15:00 〜 17:00</span>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-key">PLACE</div>
+            <div class="info-val">
+              エコラボカフェ<br>
+              <a href="https://share.google/GPbHil0Nxg2cwCsar" target="_blank">
+                🗺️ Google マップで確認
+              </a>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-key">TARGET</div>
+            <div class="info-val">
+              新入生（大学生活をどう過ごすか悩んでいる人、大歓迎！）
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-key">LIMIT</div>
+            <div class="info-val">
+              約50名
+              <span class="cap-badge">先着順</span>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-key">FEE</div>
+            <div class="info-val" style="color:var(--mint); font-size:16px;">
+              無料 🎉
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-key">HOST</div>
+            <div class="info-val">
+              sonosaki<br>
+              <span style="color:var(--muted); font-size:13px;">× 地方創生団体 かんますべー</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       ⑤ 参加方法
+  ============================================= -->
+  <section id="join">
+    <div class="container">
+      <div class="join-box fade-in">
+        <h2 class="join-title">
+          さあ、<span style="color:var(--gold)">一歩</span>踏み出そう 🚀
+        </h2>
+        <p class="join-desc">
+          「ちょっと不安だけど行ってみようかな」<br>
+          そのくらいの気持ちで全然OK！<br>
+          迷ってるなら、まず登録だけしてみてね。
+        </p>
+
+        <a href="https://forms.gle/V4cBus678YhATVKp6" target="_blank" class="btn-join">
+          <span class="btn-icon">📝</span>
+          参加フォームはこちら！
+        </a>
+
+        <p class="join-sub">Googleフォームが開きます（1分で完了）</p>
+
+        <br>
+
+        <a href="https://canva.link/j17rj1ya3dnrjp6" target="_blank" class="flyer-link">
+          🖼️ チラシを見る（Canva）
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       ⑥ フッター
+  ============================================= -->
+  <footer>
+    <div class="footer-logo">★ unihack! 高経ハック！</div>
+    <p class="footer-copy">
+      大学生活の最初の分岐点を、<br>一緒に乗り越えよう。
+    </p>
+
+    <!-- 主催情報 -->
+    <div class="footer-organizer">
+      <span class="organizer-label">主催</span>
+      <div class="organizer-names">
+        <span class="organizer-name">sonosaki</span>
+        <span class="organizer-x">×</span>
+        <span class="organizer-name">地方創生団体 かんますべー</span>
+      </div>
+    </div>
+
+    <div class="footer-tags">
+      <span class="tag">#新入生</span>
+      <span class="tag">#サークル選び</span>
+      <span class="tag">#大学生活</span>
+      <span class="tag">#高崎経済大学</span>
+      <span class="tag">#先輩に聞く</span>
+      <span class="tag">#春から大学生</span>
+    </div>
+    <p class="footer-cr">© 2025 unihack! 高経ハック！ All rights reserved.</p>
+  </footer>
+
+  <!-- =============================================
+       JavaScript
+  ============================================= -->
+  <script>
+    /* --- 星空生成 --- */
+    (function() {
+      const container = document.getElementById('stars');
+      for (let i = 0; i < 120; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.cssText = `
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          --d: ${2 + Math.random() * 4}s;
+          --delay: ${Math.random() * 4}s;
+          --o: ${0.4 + Math.random() * 0.6};
+          width: ${1 + Math.random() * 2.5}px;
+          height: ${1 + Math.random() * 2.5}px;
+        `;
+        container.appendChild(star);
+      }
+    })();
+
+    /* --- スクロールフェードイン --- */
+    (function() {
+      const targets = document.querySelectorAll('.fade-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if (entry.isIntersecting) {
+            // 複数要素をわずかにずらして表示
+            setTimeout(() => {
+              entry.target.classList.add('visible');
+            }, 80 * (Array.from(targets).indexOf(entry.target) % 4));
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      targets.forEach(t => observer.observe(t));
+    })();
+  </script>
+
+</body>
+</html>
